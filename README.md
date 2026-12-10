@@ -19,6 +19,13 @@ Add to your MCP config (`~/.claude.json`, `.cursor/mcp.json`, or `mcp_config.jso
 }
 ```
 
+## Regulated AI toolkit
+
+- [pkgqual](https://brijeshd16.com/pkgqual): qualify Python packages for GxP / regulated use
+- [figcheck](https://github.com/brijeshd16/figcheck): catch made-up numbers in RAG answers
+- [releaseproof](https://brijeshd16.com/releaseproof): bundle git history, `pkgqual`, and `figcheck` into a signable release evidence pack
+- [regai-mcp](https://github.com/brijeshd16/regai-mcp): MCP server exposing all three tools to Claude Code, Cursor, and Windsurf
+
 ## License
 
 MIT
