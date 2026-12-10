@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "regai-mcp"
+version = "0.1.0"
+description = "MCP server exposing figcheck, pkgqual, and releaseproof for regulated AI workflows."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Brijesh Dubey", email = "me@brijeshd16.com" }]
+dependencies = [
+  "figcheck>=0.1.0",
+  "pkgqual>=0.1.0",
+  "releaseproof>=0.1.0",
+]
+
+[project.scripts]
+regai-mcp = "regai_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
