@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test-and-compliance-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -e .
+          python -m unittest discover -s tests -v
+          pkgqual --pyproject pyproject.toml --deny-license GPL --fail-on never -o pkgqual-report.json
+          releaseproof collect --release "${{ github.sha }}" --framework eu-ai-act --pkgqual pkgqual-report.json --pr-comment --out release-pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-pack
+          path: release-pack/
