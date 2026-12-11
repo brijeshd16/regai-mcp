@@ -13,11 +13,14 @@ Add to your MCP config (`~/.claude.json`, `.cursor/mcp.json`, or `mcp_config.jso
 {
   "mcpServers": {
     "regai": {
-      "command": "regai-mcp"
+      "command": "uvx",
+      "args": ["regai-mcp"]
     }
   }
 }
 ```
+
+Or install with `pip install regai-mcp` and set `"command": "regai-mcp"`.
 
 ## Regulated AI toolkit
 
