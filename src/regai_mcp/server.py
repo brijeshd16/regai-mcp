@@ -39,6 +39,17 @@ TOOLS = [
         },
     },
     {
+        "name": "pkgqual_scan_repo",
+        "description": "Scan requirements.txt or pyproject.toml in a repository and qualify all listed Python packages.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "description": "Path to repository", "default": "."},
+                "impact": {"type": "string", "enum": ["low", "medium", "high"], "default": "medium"},
+            },
+        },
+    },
+    {
         "name": "releaseproof_collect",
         "description": "Generate a signable compliance evidence pack for a git repository.",
         "inputSchema": {
@@ -50,6 +61,18 @@ TOOLS = [
             },
         },
     },
+]
+
+
+PROMPTS = [
+    {
+        "name": "eu_ai_act_audit",
+        "description": "Run pkgqual, figcheck, and releaseproof to generate an EU AI Act Annex IV audit pack.",
+        "arguments": [
+            {"name": "repo", "description": "Repository path", "required": False},
+            {"name": "release", "description": "Release tag", "required": False},
+        ],
+    }
 ]
 
 
@@ -72,6 +95,27 @@ def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
         sources = Sources()
         a = assess(pkg_name, version, args.get("impact", "medium"), sources)
         return record([a], sources)
+
+    if name == "pkgqual_scan_repo":
+        from pkgqual.assess import assess, parse_requirement
+        from pkgqual.cli import parse_pyproject_deps
+        from pkgqual.report import record
+        from pkgqual.sources import Sources
+
+        repo_path = Path(args.get("repo", "."))
+        wanted: list[tuple[str, str | None]] = []
+        req_file = repo_path / "requirements.txt"
+        py_file = repo_path / "pyproject.toml"
+        if req_file.is_file():
+            wanted += [w for w in (parse_requirement(l) for l in req_file.read_text(encoding="utf-8").splitlines()) if w]
+        if py_file.is_file():
+            wanted += parse_pyproject_deps(py_file)
+        if not wanted:
+            raise ValueError(f"No requirements.txt or pyproject.toml dependencies found in {repo_path}")
+        sources = Sources()
+        impact = args.get("impact", "medium")
+        assessments = [assess(pkg, ver, impact, sources) for pkg, ver in wanted]
+        return record(assessments, sources)
 
     if name == "releaseproof_collect":
         from releaseproof.collector import build_pack
@@ -99,8 +143,31 @@ def handle_request(msg: dict[str, Any]) -> dict[str, Any] | None:
             "id": req_id,
             "result": {
                 "protocolVersion": PROTOCOL_VERSION,
-                "capabilities": {"tools": {}},
-                "serverInfo": {"name": "regai-mcp", "version": "0.1.0"},
+                "capabilities": {"tools": {}, "prompts": {}},
+                "serverInfo": {"name": "regai-mcp", "version": "0.2.0"},
+            },
+        }
+
+    if method == "prompts/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"prompts": PROMPTS}}
+
+    if method == "prompts/get":
+        repo = (params.get("arguments") or {}).get("repo", ".")
+        rel = (params.get("arguments") or {}).get("release", "v0.1.0")
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "description": "EU AI Act Annex IV audit workflow",
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": {
+                            "type": "text",
+                            "text": f"Run pkgqual_scan_repo on '{repo}' and then releaseproof_collect with framework='eu-ai-act' and release='{rel}'.",
+                        },
+                    }
+                ],
             },
         }
 

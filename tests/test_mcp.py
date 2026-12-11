@@ -16,7 +16,9 @@ class TestRegaiMcp(unittest.TestCase):
         self.assertEqual(init_resp["result"]["serverInfo"]["name"], "regai-mcp")
         list_resp = handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         names = [t["name"] for t in list_resp["result"]["tools"]]
-        self.assertEqual(names, ["figcheck_verify", "pkgqual_assess", "releaseproof_collect"])
+        self.assertEqual(names, ["figcheck_verify", "pkgqual_assess", "pkgqual_scan_repo", "releaseproof_collect"])
+        prompts_resp = handle_request({"jsonrpc": "2.0", "id": 20, "method": "prompts/list"})
+        self.assertEqual(prompts_resp["result"]["prompts"][0]["name"], "eu_ai_act_audit")
 
     def test_figcheck_verify_call(self):
         resp = handle_request({
