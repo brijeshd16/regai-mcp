@@ -12,8 +12,8 @@ license = "MIT"
 authors = [{ name = "Brijesh Dubey", email = "me@brijeshd16.com" }]
 dependencies = [
   "figcheck>=0.1.0",
-  "pkgqual>=0.1.0",
-  "releaseproof>=0.1.0",
+  "pkgqual>=0.1.2",
+  "releaseproof>=0.2.0",
 ]
 
 [project.scripts]
