@@ -24,10 +24,13 @@ Or install with `pip install regai-mcp` and set `"command": "regai-mcp"`.
 
 ## Regulated AI toolkit
 
+Full hub and live demos: [brijeshd16.com/toolkit](https://brijeshd16.com/toolkit)
+
 - [pkgqual](https://brijeshd16.com/pkgqual): qualify Python packages for GxP / regulated use
 - [figcheck](https://github.com/brijeshd16/figcheck): catch made-up numbers in RAG answers
 - [releaseproof](https://brijeshd16.com/releaseproof): bundle git history, `pkgqual`, and `figcheck` into a signable release evidence pack
 - [regai-mcp](https://github.com/brijeshd16/regai-mcp): MCP server exposing all three tools to Claude Code, Cursor, and Windsurf
+- [regulated-rag-blueprint](https://github.com/brijeshd16/regulated-rag-blueprint): starter FastAPI + RAG repo wiring all four together in CI
 
 ## License
 
